@@ -41,3 +41,14 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# local db & logs
+*.db
+*.db-journal
+*.sqlite
+*.log
+
+# cloudflare / opennext
+.dev.vars
+.wrangler/
+.open-next/
