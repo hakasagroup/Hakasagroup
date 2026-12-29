@@ -49,7 +49,7 @@ export default function EditArticle() {
       try {
         const response = await fetch("/api/categories");
         if (!response.ok) return;
-        const data = await response.json();
+        const data = (await response.json()) as Category[];
         setCategories(data);
         if (data.length > 0) {
           setForm((currentForm) =>
@@ -70,7 +70,10 @@ export default function EditArticle() {
     const fetchArticle = async () => {
       try {
         const response = await fetch(`/api/articles/${articleId}`);
-        const data = await response.json();
+        const data = (await response.json()) as ArticleForm & {
+          content: string;
+          error?: string;
+        };
 
         if (!response.ok) {
           throw new Error(data.error || "Gagal mengambil artikel");
@@ -140,7 +143,9 @@ export default function EditArticle() {
       });
 
       if (!response.ok) {
-        const data = await response.json().catch(() => null);
+        const data = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
         throw new Error(data?.error || "Gagal update artikel");
       }
 

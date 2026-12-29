@@ -12,3 +12,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Read [WORKFLOW.md](./WORKFLOW.md) before starting any implementation phase. It defines the official HAKASA Group development rules, Cloudflare architecture (`Workers + D1 + Drizzle + R2`), database schema blueprint, security standards, phased roadmap (Fase 0–5), and token-saving discipline.
 
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

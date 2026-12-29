@@ -1,10 +1,14 @@
+import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import prisma from "@/lib/prisma";
 import ArticleListClient from "@/components/home/ArticleListClient";
-import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
+import Header from "@/components/home/Header";
+import { getDb } from "@/db";
+import { articles } from "@/db/schema";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Artikel & Insight",
@@ -12,13 +16,6 @@ export const metadata: Metadata = {
     "Baca artikel pilihan dari tim HAKASA seputar pendaftaran merek, hak cipta, dan strategi E-Commerce. Insight praktis untuk pemilik brand dan UMKM Indonesia.",
 };
 
-/**
- * Halaman daftar artikel — `/artikel`.
- *
- * Server Component: render shell (header, hero section, footer) dan
- * oper data database ke client component `<ArticleListClient />` yang
- * menangani interactivity tab filter.
- */
 export default function ArtikelPage() {
   return (
     <div className="flex min-h-screen flex-col">
@@ -76,12 +73,14 @@ function ArticleHeader() {
 }
 
 async function ArticleListContent() {
-  const articles = await prisma.article.findMany({
-    where: { isPublished: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const db = await getDb();
+  const rows = await db
+    .select()
+    .from(articles)
+    .where(eq(articles.isPublished, true))
+    .orderBy(desc(articles.createdAt));
 
-  const articleList = articles.map((article) => ({
+  const articleList = rows.map((article) => ({
     ...article,
     createdAt: article.createdAt.toISOString(),
   }));

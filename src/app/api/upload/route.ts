@@ -1,9 +1,6 @@
-import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
-import { authOptions } from "../auth/[...nextauth]/route";
+import { getCloudflareEnv } from "@/db";
+import { getSession, hasRole } from "@/lib/auth";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -16,9 +13,20 @@ const extensionByType: Record<string, string> = {
 };
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
+  const env = await getCloudflareEnv();
+  const session = await getSession(env.AUTH_SECRET);
+  if (!hasRole(session, ["SUPER_ADMIN", "ADMIN", "EDITOR"])) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!env.UPLOADS_BUCKET) {
+    return NextResponse.json(
+      {
+        error:
+          "Storage Cloudflare R2 belum diaktifkan. Sementara gunakan opsi Link URL gambar.",
+      },
+      { status: 501 },
+    );
   }
 
   try {
@@ -47,16 +55,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const uploadDirectory = path.join(process.cwd(), "public", "uploads");
-    await mkdir(uploadDirectory, { recursive: true });
+    const key = `uploads/${crypto.randomUUID()}${extension}`;
+    await env.UPLOADS_BUCKET.put(key, await file.arrayBuffer(), {
+      httpMetadata: { contentType: file.type },
+    });
 
-    const fileName = `${randomUUID()}${extension}`;
-    await writeFile(
-      path.join(uploadDirectory, fileName),
-      Buffer.from(await file.arrayBuffer()),
-    );
-
-    return NextResponse.json({ url: `/uploads/${fileName}` });
+    return NextResponse.json({ url: `/api/uploads/${key}` });
   } catch (error) {
     console.error("Failed to upload image:", error);
     return NextResponse.json(

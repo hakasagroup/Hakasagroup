@@ -1,18 +1,21 @@
+import { and, desc, eq, ne } from "drizzle-orm";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import Link from "next/link";
-import prisma from "@/lib/prisma";
-import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
+import Header from "@/components/home/Header";
 import LeadMagnet from "@/components/LeadMagnet";
 import TableOfContents from "@/components/TableOfContents";
+import { getDb } from "@/db";
+import { articles } from "@/db/schema";
+
+export const dynamic = "force-dynamic";
 
 function calculateReadingTime(content: string): string {
   if (!content) return "1 menit";
 
   const wordsPerMinute = 200;
-  // Hapus tag HTML jika konten berupa rich text.
   const textContent = content.replace(/<[^>]*>?/gm, " ");
   const words = textContent.trim().split(/\s+/).length;
   const minutes = Math.ceil(words / wordsPerMinute);
@@ -20,28 +23,32 @@ function calculateReadingTime(content: string): string {
   return `${minutes} menit`;
 }
 
-/**
- * Generate metadata per-artikel (title, description, OG) untuk SEO.
- */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await prisma.article.findUnique({ where: { slug } });
+  const db = await getDb();
+  const [post] = await db
+    .select()
+    .from(articles)
+    .where(and(eq(articles.slug, slug), eq(articles.isPublished, true)))
+    .limit(1);
 
   if (!post) {
     return { title: "Artikel Tidak Ditemukan" };
   }
 
   return {
-    title: `${post.title} | HAKASA Blog`,
-    description: post.metaDesc || post.excerpt || "Baca artikel terbaru dari HAKASA Group.",
+    title: `${post.metaTitle || post.title} | HAKASA Blog`,
+    description:
+      post.metaDesc || post.excerpt || "Baca artikel terbaru dari HAKASA Group.",
     keywords: post.keywords || "HAKASA Group, Konsultan Merek, E-Commerce",
     openGraph: {
-      title: post.title,
-      description: post.metaDesc || post.excerpt || "Baca artikel terbaru dari HAKASA Group.",
+      title: post.metaTitle || post.title,
+      description:
+        post.metaDesc || post.excerpt || "Baca artikel terbaru dari HAKASA Group.",
       url: `https://hakasagroup.com/artikel/${post.slug}`,
       siteName: "HAKASA Group",
       locale: "id_ID",
@@ -51,21 +58,11 @@ export async function generateMetadata({
   };
 }
 
-/**
- * Halaman baca artikel — `/artikel/[slug]`.
- * Server Component async yang me-resolve `params`, lalu UI rendering
- * dipisah ke `<BlogPostContent />` (menerima `post` sebagai prop) dan
- * dibungkus `<Suspense>` agar konsisten dengan best practice PPR.
- */
 export default async function BlogPostPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  // Jangan `await params` di sini — Next.js 16 mewajibkan akses ke
-  // data URL (params) berada DI DALAM `<Suspense>`.
-  // Kita teruskan `params` (Promise) ke child component yang dibungkus
-  // Suspense, dan child tersebut yang akan me-await.
   return (
     <Suspense fallback={<BlogPostSkeleton />}>
       <BlogPostContent params={params} />
@@ -88,29 +85,36 @@ function BlogPostSkeleton() {
     </div>
   );
 }
+
 async function BlogPostContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await prisma.article.findUnique({
-    where: { slug, isPublished: true },
-  });
+  const db = await getDb();
+  const [post] = await db
+    .select()
+    .from(articles)
+    .where(and(eq(articles.slug, slug), eq(articles.isPublished, true)))
+    .limit(1);
 
   if (!post) {
     notFound();
   }
 
-  const relatedArticles = await prisma.article.findMany({
-    where: {
-      category: post.category,
-      id: { not: post.id },
-      isPublished: true,
-    },
-    take: 3,
-    orderBy: { createdAt: "desc" },
-  });
+  const relatedArticles = await db
+    .select()
+    .from(articles)
+    .where(
+      and(
+        eq(articles.category, post.category),
+        ne(articles.id, post.id),
+        eq(articles.isPublished, true),
+      ),
+    )
+    .orderBy(desc(articles.createdAt))
+    .limit(3);
 
   const articleUrl = `https://hakasagroup.com/artikel/${post.slug}`;
   const shareTitle = encodeURIComponent(post.title);
@@ -123,23 +127,16 @@ async function BlogPostContent({
 
       <main className="flex-1 bg-slate-50">
         <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="mb-8 text-sm text-slate-500">
             <ol className="flex flex-wrap items-center gap-1.5">
               <li>
-                <Link
-                  href="/"
-                  className="transition-colors hover:text-emerald-800"
-                >
+                <Link href="/" className="transition-colors hover:text-emerald-800">
                   Beranda
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link
-                  href="/artikel"
-                  className="transition-colors hover:text-blue-600"
-                >
+                <Link href="/artikel" className="transition-colors hover:text-blue-600">
                   Artikel
                 </Link>
               </li>
@@ -162,15 +159,9 @@ async function BlogPostContent({
             </ol>
           </nav>
 
-          {/* Hero Image (opsional).
-           * Ditampilkan dengan aspect ratio 16:9, kredit foto kecil
-           * di pojok kanan bawah. Jika `post.image` tidak diisi,
-           * section ini di-skip. */}
           {post.image && (
             <figure className="mb-8 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-              {/* eslint-disable-next-line @next/next/no-img-element -- Gambar
-                  artikel bersumber dari CDN eksternal (Unsplash); tidak
-                  perlu optimasi Next.js Image. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={post.image}
                 alt={post.title}
@@ -179,12 +170,10 @@ async function BlogPostContent({
             </figure>
           )}
 
-          {/* Judul */}
           <h1 className="mb-6 text-3xl font-bold tracking-tight text-emerald-900 sm:text-4xl md:text-5xl">
             {post.title}
           </h1>
 
-          {/* Meta: Category + Date + Reading Time */}
           <div className="mb-8 flex flex-wrap items-center gap-4 text-sm text-slate-600">
             <span className="inline-flex items-center rounded-full bg-emerald-800/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
               {post.category}
@@ -198,15 +187,12 @@ async function BlogPostContent({
             </span>
           </div>
 
-          {/* Excerpt sebagai lead/intro */}
           <p className="mb-10 text-base leading-relaxed text-slate-700 sm:text-lg">
             {post.excerpt}
           </p>
 
-          {/* Table of Contents */}
           <TableOfContents content={post.content} />
 
-          {/* Konten Utama Artikel */}
           <div
             id="article-content"
             className="prose prose-lg prose-slate mb-12 max-w-none prose-headings:text-slate-800 prose-a:text-blue-600 hover:prose-a:text-blue-800 prose-img:rounded-xl prose-img:shadow-md"
@@ -215,7 +201,6 @@ async function BlogPostContent({
 
           <LeadMagnet source={`Artikel: ${post.title}`} />
 
-          {/* Tombol Share */}
           <div className="mt-12 border-y border-slate-200 py-6">
             <h4 className="mb-4 text-center text-sm font-bold uppercase tracking-wider text-slate-700">
               Bagikan Artikel Ini
@@ -301,4 +286,3 @@ async function BlogPostContent({
     </div>
   );
 }
-

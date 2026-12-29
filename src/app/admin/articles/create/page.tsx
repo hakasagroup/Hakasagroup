@@ -50,7 +50,7 @@ export default function CreateArticle() {
       try {
         const response = await fetch("/api/categories");
         if (!response.ok) return;
-        const data = await response.json();
+        const data = (await response.json()) as Category[];
         setCategories(data);
         if (data.length > 0) {
           setForm((currentForm) =>
@@ -99,13 +99,13 @@ export default function CreateArticle() {
         method: "POST",
         body: formData,
       });
-      const result = await response.json();
+      const result = (await response.json()) as { error?: string; url?: string };
 
       if (!response.ok) {
         throw new Error(result.error || "Gagal mengunggah gambar");
       }
 
-      setForm((currentForm) => ({ ...currentForm, image: result.url }));
+      setForm((currentForm) => ({ ...currentForm, image: result.url || "" }));
     } catch (uploadError) {
       setError(
         uploadError instanceof Error

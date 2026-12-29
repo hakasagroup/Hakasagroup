@@ -1,23 +1,43 @@
+import { desc } from "drizzle-orm";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { getCloudflareEnv, getDb } from "@/db";
+import { leads } from "@/db/schema";
+import { getSession } from "@/lib/auth";
 import NotificationBell from "./components/NotificationBell";
-import prisma from "@/lib/prisma";
+import LogoutButton from "./LogoutButton";
 
-// Prisma mengambil data terbaru saat request; layout admin tidak divalidasi
-// sebagai navigasi instan agar query uncached dapat menunggu di server.
-export const instant = false;
+export const dynamic = "force-dynamic";
 
-export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const recentLeads = await prisma.lead.findMany({
-    take: 3,
-    orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, createdAt: true },
-  });
+export default async function AdminLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const env = await getCloudflareEnv();
+  const session = await getSession(env.AUTH_SECRET);
+  if (!session) redirect("/login");
+
+  const db = await getDb();
+  const recentLeads = await db
+    .select({
+      id: leads.id,
+      name: leads.name,
+      createdAt: leads.createdAt,
+    })
+    .from(leads)
+    .orderBy(desc(leads.createdAt))
+    .limit(3);
 
   const notificationLeads = recentLeads.map((lead) => ({
     ...lead,
     createdAt: lead.createdAt.toISOString(),
   }));
+
+  const initials = (session.name || session.email || "AD")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans">
@@ -77,14 +97,17 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
         <div className="border-t border-slate-800 bg-slate-950 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 font-bold text-white shadow-md">
-              AD
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white shadow-md">
+              {initials}
             </div>
             <div className="overflow-hidden text-sm">
-              <p className="truncate font-medium text-white">Admin HAKASA</p>
-              <p className="truncate text-xs text-slate-400">Superadmin</p>
+              <p className="truncate font-medium text-white">
+                {session.name || session.email}
+              </p>
+              <p className="truncate text-xs text-slate-400">{session.role}</p>
             </div>
           </div>
+          <LogoutButton />
         </div>
       </aside>
 

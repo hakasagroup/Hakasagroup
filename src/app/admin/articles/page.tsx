@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
 
 type Article = {
@@ -19,8 +17,6 @@ type ArticlesResponse = {
 };
 
 export default function AdminArticles() {
-  const { status } = useSession();
-  const router = useRouter();
   const [articles, setArticles] = useState<Article[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -32,7 +28,7 @@ export default function AdminArticles() {
     setError("");
 
     try {
-      const res = await fetch(`/api/articles?page=${currentPage}`);
+      const res = await fetch(`/api/articles?all=1&page=${currentPage}`);
       if (!res.ok) throw new Error("Gagal mengambil artikel");
       const data = (await res.json()) as ArticlesResponse;
       setArticles(data.articles);
@@ -46,9 +42,8 @@ export default function AdminArticles() {
   }, [currentPage]);
 
   useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-    if (status === "authenticated") void fetchArticles();
-  }, [status, router, fetchArticles]);
+    void fetchArticles();
+  }, [fetchArticles]);
 
   const handleDelete = async (id: string) => {
     if (!window.confirm("Yakin ingin menghapus artikel ini?")) return;
@@ -67,10 +62,6 @@ export default function AdminArticles() {
     setCurrentPage(page);
   };
 
-  if (status === "loading") {
-    return <p className="p-8 text-center text-slate-500">Memuat data...</p>;
-  }
-
   return (
     <div className="min-h-screen bg-slate-50 p-8">
       <div className="mx-auto max-w-7xl">
@@ -86,7 +77,7 @@ export default function AdminArticles() {
               Kembali
             </Link>
             <Link
-              className="rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+              className="rounded bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800"
               href="/admin/articles/create"
             >
               + Tulis Artikel

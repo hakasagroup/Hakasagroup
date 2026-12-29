@@ -1,20 +1,32 @@
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
+import { count, desc, eq } from "drizzle-orm";
 import Link from "next/link";
-import prisma from "@/lib/prisma";
-import { authOptions } from "../api/auth/[...nextauth]/route";
+import { redirect } from "next/navigation";
+import { getCloudflareEnv, getDb } from "@/db";
+import { articles, leads } from "@/db/schema";
+import { getSession } from "@/lib/auth";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
-  const session = await getServerSession(authOptions);
+  const env = await getCloudflareEnv();
+  const session = await getSession(env.AUTH_SECRET);
   if (!session) redirect("/login");
 
-  const totalArticles = await prisma.article.count();
-  const publishedArticles = await prisma.article.count({ where: { isPublished: true } });
-  const draftArticles = totalArticles - publishedArticles;
-  const totalLeads = await prisma.lead.count();
-  const recentLeads = await prisma.lead.findMany({ take: 5, orderBy: { createdAt: "desc" } });
+  const db = await getDb();
+  const [{ totalArticles }] = await db
+    .select({ totalArticles: count() })
+    .from(articles);
+  const [{ publishedArticles }] = await db
+    .select({ publishedArticles: count() })
+    .from(articles)
+    .where(eq(articles.isPublished, true));
+  const draftArticles = Number(totalArticles) - Number(publishedArticles);
+  const [{ totalLeads }] = await db.select({ totalLeads: count() }).from(leads);
+  const recentLeads = await db
+    .select()
+    .from(leads)
+    .orderBy(desc(leads.createdAt))
+    .limit(5);
 
   const formatWA = (whatsapp: string) => {
     let formatted = whatsapp.replace(/\D/g, "");
@@ -25,16 +37,20 @@ export default async function AdminDashboard() {
   return (
     <div className="w-full">
       <div className="relative h-64 bg-gradient-to-r from-emerald-800 to-teal-500 px-8 pt-10 text-white">
-        <h1 className="mb-2 text-3xl font-bold tracking-tight">Selamat Datang, CEO! 👋</h1>
-        <p className="font-medium text-emerald-100">Berikut adalah ringkasan performa HAKASA Group hari ini.</p>
+        <h1 className="mb-2 text-3xl font-bold tracking-tight">
+          Selamat Datang, {session.name || "Admin"}! 👋
+        </h1>
+        <p className="font-medium text-emerald-100">
+          Berikut adalah ringkasan performa HAKASA Group hari ini (Cloudflare D1 aktif).
+        </p>
       </div>
 
       <div className="relative z-10 -mt-20 px-8">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Total Leads" value={totalLeads} icon="👥" iconClass="bg-orange-100 text-orange-500" description="Prospek masuk ke database" descriptionClass="text-emerald-600" />
-          <StatCard label="Artikel Live" value={publishedArticles} icon="📝" iconClass="bg-emerald-100 text-emerald-600" description={`Dari ${totalArticles} total artikel`} />
+          <StatCard label="Total Leads" value={Number(totalLeads)} icon="👥" iconClass="bg-orange-100 text-orange-500" description="Prospek masuk ke database" descriptionClass="text-emerald-600" />
+          <StatCard label="Artikel Live" value={Number(publishedArticles)} icon="📝" iconClass="bg-emerald-100 text-emerald-600" description={`Dari ${Number(totalArticles)} total artikel`} />
           <StatCard label="Draft & Antrean" value={draftArticles} icon="⏳" iconClass="bg-slate-100 text-slate-600" description="Belum dipublikasi ke web" />
-          <StatCard label="Sistem Web" value="Optimal" icon="🚀" iconClass="bg-blue-100 text-blue-500" description="Semua fitur berjalan baik" valueClass="text-2xl text-emerald-600 mt-2" descriptionClass="text-blue-600" />
+          <StatCard label="Sistem Web" value="Cloudflare D1" icon="🚀" iconClass="bg-blue-100 text-blue-500" description="Edge runtime aktif" valueClass="text-2xl text-emerald-600 mt-2" descriptionClass="text-blue-600" />
         </div>
       </div>
 

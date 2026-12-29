@@ -1,15 +1,18 @@
-import { getServerSession } from "next-auth";
+import { desc } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import prisma from "@/lib/prisma";
-import { authOptions } from "../../api/auth/[...nextauth]/route";
+import { getCloudflareEnv, getDb } from "@/db";
+import { leads } from "@/db/schema";
+import { getSession } from "@/lib/auth";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 export default async function AdminLeadsPage() {
-  const session = await getServerSession(authOptions);
+  const env = await getCloudflareEnv();
+  const session = await getSession(env.AUTH_SECRET);
   if (!session) redirect("/login");
 
-  const leads = await prisma.lead.findMany({ orderBy: { createdAt: "desc" } });
+  const db = await getDb();
+  const rows = await db.select().from(leads).orderBy(desc(leads.createdAt));
 
   const formatWA = (wa: string) => {
     let formatted = wa.replace(/\D/g, "");
@@ -35,7 +38,7 @@ export default async function AdminLeadsPage() {
             <input type="text" placeholder="Cari nama prospek..." className="w-64 rounded-lg border border-slate-200 py-2 pl-9 pr-4 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" aria-label="Cari nama prospek" />
             <span className="absolute left-3 top-2.5 text-sm text-slate-400" aria-hidden="true">🔍</span>
           </div>
-          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">Total: {leads.length} Prospek</span>
+          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">Total: {rows.length} Prospek</span>
         </div>
 
         <div className="overflow-x-auto">
@@ -44,9 +47,9 @@ export default async function AdminLeadsPage() {
               <tr><th className="px-6 py-4">Waktu Masuk</th><th className="px-6 py-4">Nama Lengkap</th><th className="px-6 py-4">Nomor WhatsApp</th><th className="px-6 py-4">Sumber Halaman</th><th className="px-6 py-4 text-right">Aksi Cepat</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {leads.length === 0 ? (
+              {rows.length === 0 ? (
                 <tr><td colSpan={5} className="px-6 py-12 text-center font-medium text-slate-500">Belum ada data prospek masuk.</td></tr>
-              ) : leads.map((lead) => (
+              ) : rows.map((lead) => (
                 <tr key={lead.id} className="group transition-colors hover:bg-slate-50">
                   <td className="px-6 py-4 font-medium">{new Date(lead.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
                   <td className="px-6 py-4"><p className="text-base font-bold text-slate-800">{lead.name}</p></td>

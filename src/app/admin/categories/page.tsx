@@ -18,7 +18,7 @@ export default function AdminCategories() {
   const fetchCategories = useCallback(async () => {
     try {
       const response = await fetch("/api/categories");
-      const data = await response.json();
+      const data = (await response.json()) as Category[] & { error?: string };
       if (!response.ok) throw new Error(data.error || "Gagal mengambil kategori");
       setCategories(data);
     } catch (fetchError) {
@@ -44,7 +44,7 @@ export default function AdminCategories() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
       });
-      const data = await response.json();
+      const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error || "Gagal membuat kategori");
       setName("");
       await fetchCategories();
@@ -61,7 +61,7 @@ export default function AdminCategories() {
     try {
       const response = await fetch(`/api/categories/${id}`, { method: "DELETE" });
       if (!response.ok) {
-        const data = await response.json();
+        const data = (await response.json()) as { error?: string };
         throw new Error(data.error || "Gagal menghapus");
       }
       await fetchCategories();
