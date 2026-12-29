@@ -1,30 +1,35 @@
+import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
 import Hero from "@/components/home/Hero";
-import TrustBadges from "@/components/home/TrustBadges";
+import LeadMagnet from "@/components/home/LeadMagnet";
 import ServicesSection from "@/components/home/ServicesSection";
+import Testimonial from "@/components/home/Testimonial";
+import TrustBadges from "@/components/home/TrustBadges";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import WorkProcess from "@/components/home/WorkProcess";
-import Testimonial from "@/components/home/Testimonial";
-import LeadMagnet from "@/components/home/LeadMagnet";
-import Footer from "@/components/home/Footer";
+import { getPublishedServices, getSiteSettings } from "@/lib/site-data";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [services, settings] = await Promise.all([
+    getPublishedServices(),
+    getSiteSettings(),
+  ]);
+
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
+      <Header whatsapp={settings.whatsapp} siteName={settings.site_name} />
       <main className="flex-1">
         <Hero />
         <TrustBadges />
-        <ServicesSection />
+        <ServicesSection services={services} />
         <WhyChooseUs />
         <WorkProcess />
         <Testimonial />
         <LeadMagnet />
-        {/* FAQSection sekarang di-render di dalam ServicesSection,
-         * sehingga kontennya dapat berubah dinamis mengikuti tab aktif.
-         * Lihat ServicesSection.tsx untuk detail. */}
       </main>
-      <Footer />
+      <Footer settings={settings} />
     </div>
   );
 }

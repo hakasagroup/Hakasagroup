@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { DEFAULT_CONSULTATION_URL } from "@/lib/whatsapp";
+import {
+  buildWhatsAppUrl,
+  DEFAULT_CONSULTATION_MESSAGE,
+} from "@/lib/whatsapp";
 
 const NAV_LINKS = [
   { label: "Beranda", href: "/" },
@@ -11,8 +14,21 @@ const NAV_LINKS = [
   { label: "Tentang Kami", href: "/tentang-kami" },
 ];
 
-export default function Header() {
+export default function Header({
+  whatsapp,
+  siteName,
+}: {
+  whatsapp?: string;
+  siteName?: string;
+}) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const consultationUrl = buildWhatsAppUrl(
+    DEFAULT_CONSULTATION_MESSAGE,
+    whatsapp,
+  );
+  const brandLabel = siteName
+    ? siteName.replace(/\s+Group$/i, "")
+    : "HAKASA";
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70">
@@ -20,15 +36,13 @@ export default function Header() {
         className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
         aria-label="Navigasi utama"
       >
-        {/* Logo */}
         <Link
           href="/"
           className="text-xl font-bold tracking-tight text-emerald-800 sm:text-2xl"
         >
-          HAKASA
+          {brandLabel}
         </Link>
 
-        {/* Menu Navigasi (tengah) */}
         <ul className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
@@ -42,10 +56,9 @@ export default function Header() {
           ))}
         </ul>
 
-        {/* CTA Konsultasi (kanan) → WhatsApp */}
         <div className="flex items-center gap-2 sm:gap-3">
           <a
-            href={DEFAULT_CONSULTATION_URL}
+            href={consultationUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 sm:px-5"
@@ -53,7 +66,6 @@ export default function Header() {
             Konsultasi
           </a>
 
-          {/* Tombol menu mobile */}
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 md:hidden"
@@ -89,7 +101,6 @@ export default function Header() {
         </div>
       </nav>
 
-      {/* Menu navigasi mobile */}
       {isMobileMenuOpen && (
         <div
           id="mobile-navigation"

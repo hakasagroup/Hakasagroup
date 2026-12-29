@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { SERVICES } from "@/data/services";
+import { useState } from "react";
 import FAQSection, { FAQ_CATEGORY_MAP } from "@/components/home/FAQSection";
+import { SERVICES } from "@/data/services";
+import type { PublicService } from "@/lib/site-data";
 
 type Tab = "merek" | "cipta" | "ecommerce";
 
@@ -13,16 +14,35 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "ecommerce", label: "E-Commerce" },
 ];
 
-export default function ServicesSection() {
-  const [activeTab, setActiveTab] = useState<Tab>("merek");
+const FALLBACK_SERVICES: PublicService[] = SERVICES.map((svc, idx) => ({
+  id: `svc-${svc.slug}`,
+  slug: svc.slug,
+  title: svc.title,
+  category: svc.category,
+  price: null,
+  priceLabel: null,
+  shortDesc: svc.description,
+  features: svc.features,
+  requirements: svc.requirements,
+  process: svc.process,
+  contentHtml: "content" in svc ? (svc.content ?? null) : null,
+  isPublished: true,
+  sortOrder: idx + 1,
+}));
 
-  const filtered = SERVICES.filter((s) => s.category === activeTab);
+export default function ServicesSection({
+  services,
+}: {
+  services?: PublicService[];
+}) {
+  const [activeTab, setActiveTab] = useState<Tab>("merek");
+  const list = services && services.length > 0 ? services : FALLBACK_SERVICES;
+  const filtered = list.filter((s) => s.category === activeTab);
 
   return (
     <>
       <section id="layanan" className="bg-slate-50 py-16 sm:py-20 lg:py-24">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Header */}
           <div className="mx-auto mb-12 max-w-2xl text-center sm:mb-16">
             <span className="mb-3 inline-block text-xs font-semibold uppercase tracking-wider text-emerald-800 sm:text-sm">
               Layanan Utama
@@ -36,7 +56,6 @@ export default function ServicesSection() {
             </p>
           </div>
 
-          {/* 3 Tab Toggle */}
           <div className="mb-10 flex justify-center">
             <div className="inline-flex rounded-xl bg-slate-100 p-1">
               {TABS.map((tab) => (
@@ -57,7 +76,6 @@ export default function ServicesSection() {
             </div>
           </div>
 
-          {/* Service List — Row Layout */}
           <div
             className="mx-auto max-w-4xl"
             role="tabpanel"
@@ -65,8 +83,8 @@ export default function ServicesSection() {
               activeTab === "merek"
                 ? "Layanan HKI Merek"
                 : activeTab === "cipta"
-                ? "Layanan HKI Hak Cipta"
-                : "Layanan E-Commerce"
+                  ? "Layanan HKI Hak Cipta"
+                  : "Layanan E-Commerce"
             }
           >
             <div className="flex flex-col gap-3">
@@ -76,7 +94,6 @@ export default function ServicesSection() {
                   href={`/layanan/${service.slug}`}
                   className="group flex w-full items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-5 text-left transition-all hover:border-emerald-500 hover:shadow-sm sm:p-6"
                 >
-                  {/* Left: checkmark icon + title */}
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100">
                       <svg
@@ -97,21 +114,27 @@ export default function ServicesSection() {
                     </span>
                   </div>
 
-                  {/* Right: arrow */}
-                  <span className="flex-shrink-0 text-slate-400 transition-colors group-hover:text-emerald-600">
-                    <svg
-                      className="h-5 w-5"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </span>
+                  <div className="flex flex-shrink-0 items-center gap-3">
+                    {service.priceLabel && (
+                      <span className="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 sm:inline-flex">
+                        {service.priceLabel}
+                      </span>
+                    )}
+                    <span className="text-slate-400 transition-colors group-hover:text-emerald-600">
+                      <svg
+                        className="h-5 w-5"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </span>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -119,13 +142,6 @@ export default function ServicesSection() {
         </div>
       </section>
 
-      {/* === FAQ Dinamis Berdasarkan Tab Aktif ===
-       * - Mapping kategori tab (merek/cipta/ecommerce) ke kategori FAQ
-       *   dilakukan via `FAQ_CATEGORY_MAP` agar penamaan tetap eksplisit.
-       * - FAQ di-render sebagai section terpisah (bukan nested di dalam
-       *   <section id="layanan">) untuk HTML yang valid dan struktur
-       *   semantik yang lebih bersih.
-       */}
       <FAQSection category={FAQ_CATEGORY_MAP[activeTab]} />
     </>
   );

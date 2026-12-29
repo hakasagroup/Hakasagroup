@@ -1,7 +1,7 @@
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import type { MetadataRoute } from "next";
 import { getDb } from "@/db";
-import { articles } from "@/db/schema";
+import { articles, services } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -9,19 +9,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://hakasagroup.com";
 
   let articleUrls: MetadataRoute.Sitemap = [];
+  let serviceUrls: MetadataRoute.Sitemap = [];
+
   try {
     const db = await getDb();
-    const rows = await db
-      .select({ slug: articles.slug, updatedAt: articles.updatedAt })
-      .from(articles)
-      .where(eq(articles.isPublished, true))
-      .orderBy(desc(articles.updatedAt));
+    const [articleRows, serviceRows] = await Promise.all([
+      db
+        .select({ slug: articles.slug, updatedAt: articles.updatedAt })
+        .from(articles)
+        .where(eq(articles.isPublished, true))
+        .orderBy(desc(articles.updatedAt)),
+      db
+        .select({ slug: services.slug, updatedAt: services.updatedAt })
+        .from(services)
+        .where(eq(services.isPublished, true))
+        .orderBy(asc(services.sortOrder)),
+    ]);
 
-    articleUrls = rows.map((article) => ({
+    articleUrls = articleRows.map((article) => ({
       url: `${baseUrl}/artikel/${article.slug}`,
       lastModified: article.updatedAt,
-      changeFrequency: "weekly" as const,
+      changeFrequency: "weekly",
       priority: 0.8,
+    }));
+
+    serviceUrls = serviceRows.map((service) => ({
+      url: `${baseUrl}/layanan/${service.slug}`,
+      lastModified: service.updatedAt,
+      changeFrequency: "monthly",
+      priority: 0.9,
     }));
   } catch {
     // Tetap kembalikan halaman statis jika DB belum tersedia saat build
@@ -54,5 +70,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  return [...staticUrls, ...articleUrls];
+  return [...staticUrls, ...serviceUrls, ...articleUrls];
 }
