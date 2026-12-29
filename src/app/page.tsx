@@ -3,6 +3,7 @@ import Header from "@/components/home/Header";
 import Hero from "@/components/home/Hero";
 import LeadMagnet from "@/components/home/LeadMagnet";
 import ServicesSection from "@/components/home/ServicesSection";
+import StatsBar from "@/components/home/StatsBar";
 import Testimonial from "@/components/home/Testimonial";
 import TrustBadges from "@/components/home/TrustBadges";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
@@ -21,7 +22,8 @@ export default async function Home() {
     <div className="flex min-h-screen flex-col">
       <Header whatsapp={settings.whatsapp} siteName={settings.site_name} />
       <main className="flex-1">
-        <Hero />
+        <Hero whatsapp={settings.whatsapp} />
+        <StatsBar />
         <TrustBadges />
         <ServicesSection services={services} />
         <WhyChooseUs />
