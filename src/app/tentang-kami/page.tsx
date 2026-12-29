@@ -64,6 +64,18 @@ export default async function TentangKamiPage() {
           </div>
         </section>
 
+        {/* Visual Kantor Editorial */}
+        <section className="mx-auto -mt-8 max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xl shadow-emerald-950/10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/about-office.jpg"
+              alt="Ruang konsultasi HAKASA Group untuk layanan Kekayaan Intelektual dan E-Commerce"
+              className="aspect-[16/9] max-h-[420px] w-full rounded-xl object-cover"
+            />
+          </div>
+        </section>
+
         {/* Siapa Kami + Visi */}
         <section className="py-16 sm:py-20">
           <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">

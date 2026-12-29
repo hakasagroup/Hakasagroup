@@ -127,11 +127,13 @@ Dokumen ini adalah **aturan kerja resmi** (SOP & blueprint) untuk pengembangan u
 ---
 
 ## 5. Checklist Go-Live (Definisi "Mantap & Selesai")
-- [ ] Website tampil cepat & bebas error console di desktop dan mobile
-- [ ] Semua harga & detail layanan dikelola dari `/admin/layanan`
-- [ ] Artikel draft tidak bocor ke publik; artikel live masuk `sitemap.xml`
-- [ ] Login aman dengan RBAC (`SUPER_ADMIN`, `ADMIN`, `EDITOR`)
-- [ ] Modul invoice bisa buat nomor otomatis & cetak PDF rapi
-- [ ] Tidak ada file `.db`, `.log`, atau secret yang ikut di repo GitHub
-- [ ] Form publik terlindungi Turnstile
-- [ ] Domain `hakasagroup.com`, SSL, redirect 301, dan Email Routing aktif
+- [x] Website tampil cepat & bebas error console di desktop dan mobile (terverifikasi di staging `*.workers.dev`)
+- [x] Semua harga & detail layanan dikelola dari `/admin/layanan`
+- [x] Artikel draft tidak bocor ke publik; artikel live masuk `sitemap.xml`
+- [x] Login aman dengan RBAC (`SUPER_ADMIN`, `ADMIN`, `EDITOR`) + ganti password sendiri (`/admin/akun`)
+- [x] Modul invoice bisa buat nomor otomatis & cetak PDF rapi (`/admin/invoices`)
+- [x] Tidak ada file `.db`, `.log`, atau secret yang ikut di repo GitHub
+- [x] Redesign profesional Fase 6A–6D + aset gambar (`hero-hakasa.jpg`, `about-office.jpg`, `og-image.jpg`)
+- [ ] Pasang production key **Cloudflare Turnstile** (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` & `TURNSTILE_SECRET_KEY`)
+- [ ] Ganti password default `SUPER_ADMIN` lewat `/admin/akun`
+- [ ] Transfer domain `hakasagroup.com` selesai → hubungkan Custom Domain, SSL Full (Strict), & **Email Routing** (`consulting@hakasagroup.com`)
