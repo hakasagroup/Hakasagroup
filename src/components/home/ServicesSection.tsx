@@ -14,6 +14,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "ecommerce", label: "E-Commerce" },
 ];
 
+const POPULAR_SLUGS = new Set(["daftar-merek", "setup-shopee-mall"]);
+
 const FALLBACK_SERVICES: PublicService[] = SERVICES.map((svc, idx) => ({
   id: `svc-${svc.slug}`,
   slug: svc.slug,
@@ -43,31 +45,36 @@ export default function ServicesSection({
     <>
       <section id="layanan" className="bg-slate-50 py-16 sm:py-20 lg:py-24">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center sm:mb-16">
-            <span className="mb-3 inline-block text-xs font-semibold uppercase tracking-wider text-emerald-800 sm:text-sm">
+          <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
+            <span className="mb-3 inline-flex items-center rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-900">
               Layanan Utama
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl md:text-4xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl md:text-4xl">
               Solusi Lengkap untuk Brand &amp; Toko Online Anda
             </h2>
             <p className="mt-4 text-base leading-relaxed text-slate-600">
-              Mulai dari perlindungan hukum hingga perluasan pasar — semua
-              ditangani tim profesional HAKASA secara end-to-end.
+              Harga transparan langsung dari sistem kami — mulai dari
+              perlindungan hukum hingga akselerasi Official Store.
             </p>
           </div>
 
           <div className="mb-10 flex justify-center">
-            <div className="inline-flex rounded-xl bg-slate-100 p-1">
+            <div
+              className="inline-flex flex-wrap justify-center gap-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm"
+              role="tablist"
+              aria-label="Kategori layanan"
+            >
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
                   aria-selected={activeTab === tab.id}
                   role="tab"
-                  className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                  className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 sm:px-5 sm:py-2.5 ${
                     activeTab === tab.id
                       ? "bg-emerald-800 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-slate-200"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
                   {tab.label}
@@ -77,7 +84,7 @@ export default function ServicesSection({
           </div>
 
           <div
-            className="mx-auto max-w-4xl"
+            className="mx-auto max-w-5xl"
             role="tabpanel"
             aria-label={
               activeTab === "merek"
@@ -87,56 +94,87 @@ export default function ServicesSection({
                   : "Layanan E-Commerce"
             }
           >
-            <div className="flex flex-col gap-3">
-              {filtered.map((service) => (
-                <Link
-                  key={service.slug}
-                  href={`/layanan/${service.slug}`}
-                  className="group flex w-full items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-5 text-left transition-all hover:border-emerald-500 hover:shadow-sm sm:p-6"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100">
-                      <svg
-                        className="h-4 w-4 text-emerald-700"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </span>
-                    <span className="text-base font-medium text-slate-800 sm:text-lg">
-                      {service.title}
-                    </span>
-                  </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {filtered.map((service) => {
+                const isPopular = POPULAR_SLUGS.has(service.slug);
+                const topFeatures = service.features.slice(0, 3);
+                return (
+                  <Link
+                    key={service.slug}
+                    href={`/layanan/${service.slug}`}
+                    className={`group relative flex h-full flex-col rounded-2xl bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:p-7 ${
+                      isPopular
+                        ? "border border-emerald-400 shadow-md shadow-emerald-950/5 ring-1 ring-emerald-200/70"
+                        : "border border-slate-200/90 shadow-sm hover:border-emerald-300"
+                    }`}
+                  >
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <h3 className="text-lg font-bold leading-snug text-slate-900 transition-colors group-hover:text-emerald-800 sm:text-xl">
+                        {service.title}
+                      </h3>
+                      {isPopular && (
+                        <span className="inline-flex flex-shrink-0 items-center rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
+                          Paling Populer
+                        </span>
+                      )}
+                    </div>
 
-                  <div className="flex flex-shrink-0 items-center gap-3">
-                    {service.priceLabel && (
-                      <span className="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 sm:inline-flex">
-                        {service.priceLabel}
-                      </span>
+                    <p className="line-clamp-2 text-sm leading-relaxed text-slate-600">
+                      {service.shortDesc}
+                    </p>
+
+                    {topFeatures.length > 0 && (
+                      <ul className="mt-4 flex flex-wrap gap-2">
+                        {topFeatures.map((feat) => (
+                          <li
+                            key={feat}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                          >
+                            <svg
+                              className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600"
+                              viewBox="0 0 20 20"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
                     )}
-                    <span className="text-slate-400 transition-colors group-hover:text-emerald-600">
-                      <svg
-                        className="h-5 w-5"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </span>
-                  </div>
-                </Link>
-              ))}
+
+                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-5">
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Estimasi Biaya
+                        </p>
+                        <p className="text-base font-extrabold text-emerald-800 sm:text-lg">
+                          {service.priceLabel || "Hubungi Kami"}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 transition-colors group-hover:bg-emerald-800 group-hover:text-white sm:text-sm">
+                        <span>Lihat Detail</span>
+                        <span aria-hidden="true">→</span>
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-10 text-center">
+              <Link
+                href="/layanan"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-emerald-700 hover:text-emerald-800"
+              >
+                <span>Lihat Semua Katalog Layanan</span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
           </div>
         </div>
