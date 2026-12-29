@@ -2,7 +2,7 @@ import { desc } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { getCloudflareEnv, getDb } from "@/db";
 import { leads } from "@/db/schema";
-import { getSession } from "@/lib/auth";
+import { getSession, hasRole } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +10,7 @@ export default async function AdminLeadsPage() {
   const env = await getCloudflareEnv();
   const session = await getSession(env.AUTH_SECRET);
   if (!session) redirect("/login");
+  if (!hasRole(session, ["SUPER_ADMIN", "ADMIN"])) redirect("/admin");
 
   const db = await getDb();
   const rows = await db.select().from(leads).orderBy(desc(leads.createdAt));

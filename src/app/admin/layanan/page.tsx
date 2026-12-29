@@ -71,6 +71,7 @@ export default function AdminLayananPage() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
@@ -96,7 +97,25 @@ export default function AdminLayananPage() {
   }, []);
 
   useEffect(() => {
-    void fetchServices();
+    const checkAndLoad = async () => {
+      try {
+        const meRes = await fetch("/api/auth/me");
+        const me = (await meRes.json()) as { user?: { role?: string } };
+        const allowed =
+          meRes.ok &&
+          (me.user?.role === "SUPER_ADMIN" || me.user?.role === "ADMIN");
+        setIsAuthorized(allowed);
+        if (allowed) {
+          await fetchServices();
+        } else {
+          setIsLoading(false);
+        }
+      } catch {
+        setIsAuthorized(false);
+        setIsLoading(false);
+      }
+    };
+    void checkAndLoad();
   }, [fetchServices]);
 
   const filtered = useMemo(() => {
@@ -233,6 +252,28 @@ export default function AdminLayananPage() {
       setError(err instanceof Error ? err.message : "Gagal menghapus layanan.");
     }
   };
+
+  if (isAuthorized === false) {
+    return (
+      <div className="mx-auto max-w-xl px-6 py-20 text-center">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8">
+          <h1 className="mb-2 text-xl font-bold text-amber-900">
+            Akses Ditolak (Khusus Admin)
+          </h1>
+          <p className="mb-6 text-sm text-amber-800">
+            Hanya role <strong>ADMIN</strong> dan <strong>SUPER_ADMIN</strong>{" "}
+            yang dapat mengelola layanan dan harga.
+          </p>
+          <Link
+            href="/admin"
+            className="inline-flex rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
+          >
+            ← Kembali ke Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full px-6 py-8 lg:px-8 lg:py-10">

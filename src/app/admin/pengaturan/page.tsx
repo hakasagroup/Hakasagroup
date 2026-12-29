@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type SiteSettingsForm = {
@@ -27,6 +28,7 @@ const EMPTY_SETTINGS: SiteSettingsForm = {
 export default function AdminPengaturanPage() {
   const [form, setForm] = useState<SiteSettingsForm>(EMPTY_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -34,6 +36,17 @@ export default function AdminPengaturanPage() {
   useEffect(() => {
     const loadSettings = async () => {
       try {
+        const meRes = await fetch("/api/auth/me");
+        const me = (await meRes.json()) as { user?: { role?: string } };
+        const allowed =
+          meRes.ok &&
+          (me.user?.role === "SUPER_ADMIN" || me.user?.role === "ADMIN");
+        setIsAuthorized(allowed);
+        if (!allowed) {
+          setIsLoading(false);
+          return;
+        }
+
         const res = await fetch("/api/settings");
         const data = (await res.json()) as Partial<SiteSettingsForm> & {
           error?: string;
@@ -100,6 +113,28 @@ export default function AdminPengaturanPage() {
       setIsSaving(false);
     }
   };
+
+  if (isAuthorized === false) {
+    return (
+      <div className="mx-auto max-w-xl px-6 py-20 text-center">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8">
+          <h1 className="mb-2 text-xl font-bold text-amber-900">
+            Akses Ditolak (Khusus Admin)
+          </h1>
+          <p className="mb-6 text-sm text-amber-800">
+            Hanya role <strong>ADMIN</strong> dan <strong>SUPER_ADMIN</strong>{" "}
+            yang dapat mengubah pengaturan global website.
+          </p>
+          <Link
+            href="/admin"
+            className="inline-flex rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
+          >
+            ← Kembali ke Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-8 lg:px-8 lg:py-10">
