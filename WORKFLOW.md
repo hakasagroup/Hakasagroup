@@ -121,6 +121,9 @@ Dokumen ini adalah **aturan kerja resmi** (SOP & blueprint) untuk pengembangan u
   4. Aktifkan **Email Routing** (`consulting@hakasagroup.com` → Gmail utama).
   5. Verifikasi akhir semua halaman, login, CMS, dan form di domain asli.
 
+### Fase 6 (6A–6D) — Redesign Visual Profesional & Aset Gambar *(Model: Gemini Helium + `image-generator`)*
+- Lihat blueprint lengkap di **[REDESIGN_WORKFLOW.md](./REDESIGN_WORKFLOW.md)** (hasil audit `easylegal.id`, palet Emerald/Amber HAKASA, kebijakan *zero gimmick*, rencana generasi gambar, dan breakdown Fase 6A–6D tanpa menghapus fitur D1/CMS/RBAC/Invoice).
+
 ---
 
 ## 5. Checklist Go-Live (Definisi "Mantap & Selesai")

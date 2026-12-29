@@ -12,6 +12,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Read [WORKFLOW.md](./WORKFLOW.md) before starting any implementation phase. It defines the official HAKASA Group development rules, Cloudflare architecture (`Workers + D1 + Drizzle + R2`), database schema blueprint, security standards, phased roadmap (Fase 0–5), and token-saving discipline.
 
+For visual redesign work (**Fase 6A–6D**), also read [REDESIGN_WORKFLOW.md](./REDESIGN_WORKFLOW.md) — it defines the Emerald/Amber design system, *zero gimmick* policy, image asset plan, and sub-phase execution steps without breaking any D1/CMS/RBAC/Invoice features.
+
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 
