@@ -46,8 +46,8 @@ export default async function AdminLayout({
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-slate-50 font-sans">
-      <aside className="z-20 hidden w-64 flex-shrink-0 flex-col bg-slate-900 text-slate-300 shadow-xl md:flex">
+    <div className="flex min-h-screen bg-slate-50 font-sans print:block print:bg-white">
+      <aside className="z-20 hidden w-64 flex-shrink-0 flex-col bg-slate-900 text-slate-300 shadow-xl md:flex print:hidden">
         <div className="flex h-16 items-center border-b border-slate-800 bg-slate-950 px-6">
           <span className="text-xl font-bold tracking-wider text-white">
             HAKASA<span className="text-emerald-500">.</span>
@@ -96,6 +96,13 @@ export default async function AdminLayout({
               >
                 <span className="text-lg opacity-70 transition-all group-hover:opacity-100" aria-hidden="true">👥</span>
                 Data Leads
+              </Link>
+              <Link
+                className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-800 hover:text-white"
+                href="/admin/invoices"
+              >
+                <span className="text-lg opacity-70 transition-all group-hover:opacity-100" aria-hidden="true">🧾</span>
+                Invoice
               </Link>
             </>
           )}
@@ -147,8 +154,8 @@ export default async function AdminLayout({
         </div>
       </aside>
 
-      <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="sticky top-0 z-10 flex h-16 flex-shrink-0 items-center justify-between border-b border-slate-200 bg-white/80 px-6 backdrop-blur-md">
+      <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden print:overflow-visible">
+        <header className="sticky top-0 z-10 flex h-16 flex-shrink-0 items-center justify-between border-b border-slate-200 bg-white/80 px-6 backdrop-blur-md print:hidden">
           <div className="flex items-center gap-4">
             <span className="text-sm font-semibold text-slate-500">
               Panel Admin HAKASA
@@ -167,7 +174,7 @@ export default async function AdminLayout({
           </div>
         </header>
 
-        <div className="relative flex-1 overflow-auto bg-slate-50 pb-10">
+        <div className="relative flex-1 overflow-auto bg-slate-50 pb-10 print:overflow-visible print:bg-white print:pb-0">
           {children}
         </div>
       </main>
