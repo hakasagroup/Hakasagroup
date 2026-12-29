@@ -2,84 +2,203 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
+import { getSiteSettings } from "@/lib/site-data";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Tentang Kami | HAKASA Group",
+  title: "Tentang Kami",
   description:
     "Mengenal lebih dekat HAKASA Group, partner tepercaya Anda dalam perlindungan Kekayaan Intelektual dan eskalasi E-Commerce di Indonesia.",
 };
 
-function ShieldCheckIcon() {
-  return (
-    <svg className="h-6 w-6 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
+const PRINCIPLES = [
+  {
+    title: "Analisis Jujur Sejak Awal",
+    description:
+      "Kami memaparkan peluang, risiko penolakan, dan opsi kelas secara objektif sebelum Anda memutuskan pengajuan.",
+    badge: "01",
+  },
+  {
+    title: "Biaya Transparan Tanpa Kejutan",
+    description:
+      "Rincian jasa, PNBP resmi, dan opsi layanan tambahan disampaikan tertulis di awal tanpa biaya tersembunyi.",
+    badge: "02",
+  },
+  {
+    title: "Pendampingan Praktis & Responsif",
+    description:
+      "Pemberkasan dan konsultasi dilakukan 100% online sehingga Anda tetap fokus mengembangkan operasional bisnis.",
+    badge: "03",
+  },
+];
+
+export default async function TentangKamiPage() {
+  const settings = await getSiteSettings();
+  const consultUrl = buildWhatsAppUrl(
+    `Halo tim ${settings.site_name}, saya ingin berkenalan dan berdiskusi mengenai layanan HKI / E-Commerce.`,
+    settings.whatsapp,
   );
-}
 
-function TrendingUpIcon() {
   return (
-    <svg className="h-6 w-6 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m3 17 6-6 4 4 8-8" />
-      <path d="M14 7h7v7" />
-    </svg>
-  );
-}
+    <div className="flex min-h-screen flex-col bg-slate-50">
+      <Header whatsapp={settings.whatsapp} siteName={settings.site_name} />
 
-export default function TentangKamiPage() {
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <Header />
-
-      <section className="border-b border-slate-200 bg-white py-20 lg:py-28">
-        <div className="mx-auto max-w-6xl px-6 text-center">
-          <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-slate-800 lg:text-5xl">
-            Membangun Kepastian Hukum &amp; Skala Bisnis Anda
-          </h1>
-          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-slate-600">
-            HAKASA Group hadir sebagai jembatan bagi para pengusaha dan UMKM di Indonesia untuk melindungi identitas merek mereka sekaligus mendominasi pasar digital E-Commerce.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-20">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-6 md:grid-cols-2">
-          <div>
-            <h2 className="mb-6 text-3xl font-bold text-slate-800">Siapa Kami?</h2>
-            <p className="mb-6 leading-relaxed text-slate-600">
-              Berbasis di Jakarta, HAKASA Group didirikan dengan satu misi sederhana: mengedukasi dan mendampingi pemilik bisnis agar tidak kehilangan hak atas karya dan merek yang telah mereka bangun dengan susah payah.
-            </p>
-            <p className="leading-relaxed text-slate-600">
-              Kami menyadari bahwa memiliki produk yang bagus saja tidak cukup. Di era persaingan digital yang ketat, legalitas perlindungan Kekayaan Intelektual (DJKI) dan strategi penetrasi ke platform omnichannel seperti Shopee Mall dan TikTok Shop adalah kunci utama keberlanjutan bisnis.
+      <main className="flex-1">
+        {/* Hero Header */}
+        <section className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 py-16 sm:py-20 lg:py-24">
+          <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+            <span className="mb-4 inline-flex items-center rounded-full border border-emerald-800/15 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-900">
+              Profil Perusahaan
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+              Membangun Kepastian Hukum &amp;{" "}
+              <span className="text-emerald-800">Skala Bisnis Anda</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              {settings.site_name} hadir sebagai partner strategis bagi
+              pengusaha dan UMKM di Indonesia untuk melindungi identitas merek
+              sekaligus mengoptimalkan pertumbuhan di ekosistem E-Commerce.
             </p>
           </div>
-          <div className="rounded-2xl bg-blue-600 p-10 text-white shadow-xl">
-            <h3 className="mb-4 text-2xl font-bold">Visi Kami</h3>
-            <p className="mb-8 leading-relaxed text-blue-100">
-              Menjadi konsultan legalitas dan E-Commerce nomor satu yang paling mudah diakses oleh UMKM di seluruh Indonesia.
-            </p>
-            <div className="space-y-4">
-              <div className="flex items-center gap-3"><ShieldCheckIcon /><span className="font-medium">Perlindungan Merek Terjamin</span></div>
-              <div className="flex items-center gap-3"><TrendingUpIcon /><span className="font-medium">Eskalasi Bisnis E-Commerce</span></div>
+        </section>
+
+        {/* Siapa Kami + Visi */}
+        <section className="py-16 sm:py-20">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+            <div className="lg:col-span-7">
+              <span className="mb-3 inline-flex rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-900">
+                Siapa Kami?
+              </span>
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+                Partner Legalitas HKI &amp; Official Store yang Praktis
+              </h2>
+              <p className="mt-5 text-base leading-relaxed text-slate-600">
+                Berbasis di {settings.address}, {settings.site_name} berfokus
+                membantu pemilik brand agar tidak kehilangan hak eksklusif atas
+                nama usaha, logo, dan karya yang telah dibangun dengan kerja
+                keras.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-slate-600">
+                Produk yang kuat perlu diiringi fondasi hukum yang sah dan kanal
+                penjualan yang kredibel. Karena itu kami menyatukan pendampingan
+                Kekayaan Intelektual (DJKI) dengan layanan setup &amp; optimasi
+                Shopee Mall, TikTok Shop Mall, dan Lazada LazMall dalam satu
+                atap.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl bg-emerald-950 p-8 text-white shadow-xl sm:p-9">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  Visi &amp; Fokus Kami
+                </p>
+                <h3 className="mt-2 text-2xl font-extrabold leading-snug">
+                  Menjadi konsultan HKI &amp; E-Commerce yang paling mudah
+                  diakses UMKM Indonesia.
+                </h3>
+                <ul className="mt-6 space-y-3.5 text-sm text-emerald-100">
+                  <li className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-amber-400"
+                    >
+                      ✓
+                    </span>
+                    <span>Pendampingan pendaftaran Merek &amp; Hak Cipta</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-amber-400"
+                    >
+                      ✓
+                    </span>
+                    <span>Penanganan sanggahan, oposisi, hingga banding merek</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-amber-400"
+                    >
+                      ✓
+                    </span>
+                    <span>Akselerasi verifikasi Official Store marketplace</span>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="py-20">
-        <div className="mx-auto max-w-4xl px-6 text-center">
-          <h2 className="mb-6 text-3xl font-bold text-slate-800">Siap Melindungi Bisnis Anda?</h2>
-          <p className="mb-10 text-lg text-slate-600">
-            Jangan tunggu sampai merek Anda dibajak kompetitor. Mari diskusi dengan tim HAKASA hari ini.
-          </p>
-          <Link className="inline-block rounded-lg bg-blue-600 px-8 py-4 font-semibold text-white shadow-lg transition-all hover:bg-blue-700 hover:shadow-xl" href="/layanan">
-            Lihat Layanan Kami
-          </Link>
-        </div>
-      </section>
+        {/* Prinsip Kerja */}
+        <section className="border-y border-slate-200/70 bg-white py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto mb-12 max-w-2xl text-center">
+              <span className="mb-3 inline-flex rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-900">
+                Prinsip Kerja
+              </span>
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+                Nilai yang Kami Pegang di Setiap Permohonan
+              </h2>
+            </div>
 
-      <Footer />
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {PRINCIPLES.map((item) => (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-7"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-800 text-sm font-extrabold text-white">
+                    {item.badge}
+                  </span>
+                  <h3 className="mt-4 text-lg font-bold text-slate-900">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="py-16 sm:py-20">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <div className="rounded-3xl bg-emerald-950 p-10 text-center text-white shadow-xl sm:p-14">
+              <h2 className="text-2xl font-extrabold sm:text-3xl">
+                Siap Melindungi Brand Anda Bersama Kami?
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-base text-emerald-100">
+                Jangan tunggu sampai nama brand Anda digunakan pihak lain.
+                Diskusikan kebutuhan Anda dengan tim {settings.site_name} hari
+                ini.
+              </p>
+              <div className="mt-8 flex flex-col justify-center gap-3.5 sm:flex-row">
+                <a
+                  href={consultUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-xl bg-amber-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-600 sm:text-base"
+                >
+                  Konsultasi via WhatsApp →
+                </a>
+                <Link
+                  href="/layanan"
+                  className="inline-flex items-center justify-center rounded-xl border border-emerald-700 bg-emerald-900/50 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-900 sm:text-base"
+                >
+                  Lihat Layanan Kami
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer settings={settings} />
     </div>
   );
 }

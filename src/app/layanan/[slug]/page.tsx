@@ -191,7 +191,74 @@ async function ServiceDetailContent({
             </div>
           )}
 
-          <div className="mt-12">
+          {(service.category === "merek" || service.category === "cipta") && (
+            <section className="mt-10">
+              <h2 className="mb-4 text-xl font-bold text-slate-900 sm:text-2xl">
+                Ringkasan Berkas Pemohon
+              </h2>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <span className="mb-3 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                    Pemohon Perorangan
+                  </span>
+                  <ul className="space-y-2.5 text-sm text-slate-700">
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 font-bold text-emerald-700" aria-hidden="true">✓</span>
+                      <span>Scan / foto KTP pemohon yang masih berlaku</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 font-bold text-emerald-700" aria-hidden="true">✓</span>
+                      <span>
+                        {service.category === "merek"
+                          ? "Etiket / logo merek beresolusi jelas"
+                          : "Sampel digital karya cipta & uraian singkat"}
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 font-bold text-emerald-700" aria-hidden="true">✓</span>
+                      <span>Tanda tangan digital pemohon &amp; kontak aktif</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <span className="mb-3 inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-800">
+                    Pemohon Badan Usaha (PT / CV)
+                  </span>
+                  <ul className="space-y-2.5 text-sm text-slate-700">
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 font-bold text-emerald-700" aria-hidden="true">✓</span>
+                      <span>Akta pendirian &amp; SK Kemenkumham + NIB perusahaan</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 font-bold text-emerald-700" aria-hidden="true">✓</span>
+                      <span>KTP &amp; tanda tangan Direktur / penanggung jawab</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 font-bold text-emerald-700" aria-hidden="true">✓</span>
+                      <span>
+                        {service.category === "merek"
+                          ? "Logo merek & daftar barang/jasa yang dilindungi"
+                          : "Bukti publikasi / surat pengalihan hak (jika berbeda dari pencipta)"}
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+          )}
+
+          <div className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50/70 p-5 text-sm text-emerald-950">
+            <p className="font-bold">Catatan Transparansi &amp; Hukum</p>
+            <p className="mt-1 leading-relaxed text-emerald-900/90">
+              Estimasi biaya dan cakupan layanan dijelaskan secara tertulis
+              sebelum proses dimulai. Keputusan akhir persetujuan permohonan
+              merupakan kewenangan penuh instansi terkait (DJKI / platform
+              marketplace).
+            </p>
+          </div>
+
+          <div className="mt-10">
             <a
               href={whatsappUrl}
               target="_blank"

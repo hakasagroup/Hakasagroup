@@ -134,13 +134,22 @@ export default function Footer({
                   <span className="break-all">{email}</span>
                 </a>
               </li>
+              <li className="pt-1 text-xs text-slate-400">
+                <p className="font-semibold uppercase tracking-wider text-slate-300">
+                  Jam Operasional
+                </p>
+                <p className="mt-0.5">Senin–Sabtu · 09.00–17.00 WIB</p>
+              </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-emerald-900/50 pt-6 sm:mt-12">
-          <p className="text-center text-xs text-slate-400 sm:text-sm">
+        <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-emerald-900/50 pt-6 text-xs text-slate-400 sm:mt-12 sm:flex-row sm:text-sm">
+          <p>
             &copy; <CurrentYear /> {siteName}. All rights reserved.
+          </p>
+          <p className="text-slate-400/90">
+            Layanan Konsultasi Online Seluruh Indonesia
           </p>
         </div>
       </div>
