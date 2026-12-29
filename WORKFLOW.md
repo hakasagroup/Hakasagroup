@@ -124,6 +124,9 @@ Dokumen ini adalah **aturan kerja resmi** (SOP & blueprint) untuk pengembangan u
 ### Fase 6 (6A–6D) — Redesign Visual Profesional & Aset Gambar *(Model: Gemini Helium + `image-generator`)*
 - Lihat blueprint lengkap di **[REDESIGN_WORKFLOW.md](./REDESIGN_WORKFLOW.md)** (hasil audit `easylegal.id`, palet Emerald/Amber HAKASA, kebijakan *zero gimmick*, rencana generasi gambar, dan breakdown Fase 6A–6D tanpa menghapus fitur D1/CMS/RBAC/Invoice).
 
+### Fase 7 (7A–7E) — Konten SEO DJKI, Marquee Klien, E-Commerce & Form B2B *(Model: Gemini Helium/Neon)*
+- Lihat SOP lengkap di **[CONTENT_UPGRADE_WORKFLOW.md](./CONTENT_UPGRADE_WORKFLOW.md)** (artikel kurasi resmi `dgip.go.id` + tanggal asli + kredit sumber, dual marquee logo klien `Shopee Mall` & `Merek`, update E-Commerce `Mulai dari Rp 5 Jutaan`, single source of truth harga, dan form penawaran B2B).
+
 ---
 
 ## 5. Checklist Go-Live (Definisi "Mantap & Selesai")

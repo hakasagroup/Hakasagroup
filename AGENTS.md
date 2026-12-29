@@ -14,6 +14,8 @@ Read [WORKFLOW.md](./WORKFLOW.md) before starting any implementation phase. It d
 
 For visual redesign work (**Fase 6A–6D**), also read [REDESIGN_WORKFLOW.md](./REDESIGN_WORKFLOW.md) — it defines the Emerald/Amber design system, *zero gimmick* policy, image asset plan, and sub-phase execution steps without breaking any D1/CMS/RBAC/Invoice features.
 
+For content, client marquee, E-Commerce catalog, pricing cleanup, and B2B quotation form work (**Fase 7A–7E**), also read [CONTENT_UPGRADE_WORKFLOW.md](./CONTENT_UPGRADE_WORKFLOW.md).
+
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 
