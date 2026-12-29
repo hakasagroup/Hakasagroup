@@ -1,20 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-export default function LeadMagnet() {
+export default function LeadMagnet({ whatsapp }: { whatsapp?: string }) {
   const [brandName, setBrandName] = useState("");
 
   const handleCek = () => {
-    if (!brandName.trim()) return;
-    const url =
-      "https://wa.me/6285179986415?text=" +
-      encodeURIComponent(
-        "Halo HAKASA, saya mau cek potensi pendaftaran merek untuk nama: *" +
-          brandName +
-          "*"
-      );
-    window.open(url, "_blank");
+    const trimmed = brandName.trim();
+    if (!trimmed) return;
+    const url = buildWhatsAppUrl(
+      `Halo HAKASA, saya mau cek potensi pendaftaran merek untuk nama: *${trimmed}*`,
+      whatsapp,
+    );
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (

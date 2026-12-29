@@ -1,37 +1,33 @@
-/**
- * Daftar otoritas / platform yang menjadi acuan & integrasi HAKASA.
- * Ditampilkan sebagai badge teks tebal — bisa diganti logo SVG nanti.
- */
 const AUTHORITY_BADGES = [
   { label: "DJKI KEMENKUMHAM" },
   { label: "SHOPEE MALL" },
   { label: "TIKTOK SHOP" },
+  { label: "LAZADA LAZMALL" },
 ];
 
-/**
- * Placeholder jumlah kotak logo klien yang akan ditampilkan.
- * Nanti diganti dengan komponen <Image> dari /public/clients/*.svg
- * begitu klien menyediakan aset logo asli.
- */
-const CLIENT_LOGO_PLACEHOLDERS = 4;
+const INDUSTRY_CHIPS = [
+  "Brand F&B & Kuliner",
+  "Fashion & Kecantikan",
+  "UMKM & Retail Online",
+  "Startup & Agensi Digital",
+];
 
 export default function TrustBadges() {
   return (
     <section
-      aria-label="Otoritas & Klien"
-      className="bg-slate-50 py-8 sm:py-10"
+      aria-label="Otoritas & Segmen Klien"
+      className="border-y border-slate-200/70 bg-slate-50 py-10 sm:py-12"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* === Baris 1: Otoritas === */}
         <div className="mb-8 text-center">
-          <p className="mb-4 text-xs font-medium uppercase tracking-wider text-slate-500 sm:text-sm">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
             Mematuhi standar &amp; terintegrasi dengan:
           </p>
-          <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">
+          <ul className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             {AUTHORITY_BADGES.map((badge) => (
               <li
                 key={badge.label}
-                className="text-sm font-bold tracking-wide text-slate-400 sm:text-base"
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold tracking-wide text-slate-700 shadow-sm sm:text-sm"
               >
                 {badge.label}
               </li>
@@ -39,26 +35,26 @@ export default function TrustBadges() {
           </ul>
         </div>
 
-        {/* Divider halus antara 2 baris */}
         <div
           aria-hidden="true"
           className="mx-auto mb-8 h-px w-24 bg-slate-200"
         />
 
-        {/* === Baris 2: Klien Kami (placeholder) === */}
         <div className="text-center">
-          <p className="mb-4 text-xs font-medium uppercase tracking-wider text-slate-500 sm:text-sm">
-            Dipercaya oleh berbagai bisnis:
+          <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Melayani berbagai segmen bisnis di Indonesia:
           </p>
-          <ul className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            {Array.from({ length: CLIENT_LOGO_PLACEHOLDERS }).map((_, idx) => (
+          <ul className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            {INDUSTRY_CHIPS.map((chip) => (
               <li
-                key={idx}
-                aria-label={`Logo klien ${idx + 1} (placeholder)`}
-                className="flex h-12 w-24 items-center justify-center rounded bg-slate-200"
+                key={chip}
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-emerald-900 sm:text-sm"
               >
-                {/* Placeholder sengaja kosong — akan diganti <Image> */}
-                <span className="sr-only">Placeholder logo klien</span>
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-emerald-600"
+                />
+                {chip}
               </li>
             ))}
           </ul>

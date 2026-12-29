@@ -7,6 +7,7 @@ export type AppCloudflareEnv = {
   ASSETS?: Fetcher;
   AUTH_SECRET?: string;
   UPLOADS_BUCKET?: R2Bucket;
+  TURNSTILE_SECRET_KEY?: string;
 };
 
 export async function getCloudflareEnv(): Promise<AppCloudflareEnv> {

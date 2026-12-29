@@ -27,7 +27,7 @@ export default async function Home() {
         <WhyChooseUs />
         <WorkProcess />
         <Testimonial />
-        <LeadMagnet />
+        <LeadMagnet whatsapp={settings.whatsapp} />
       </main>
       <Footer settings={settings} />
     </div>

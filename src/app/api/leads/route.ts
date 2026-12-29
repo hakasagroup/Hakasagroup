@@ -1,6 +1,29 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getCloudflareEnv, getDb } from "@/db";
 import { leads } from "@/db/schema";
+
+type TurnstileVerifyResponse = {
+  success: boolean;
+};
+
+async function verifyTurnstile(
+  token: string,
+  secretKey: string,
+  remoteIp: string | null,
+): Promise<boolean> {
+  const formData = new FormData();
+  formData.append("secret", secretKey);
+  formData.append("response", token);
+  if (remoteIp) formData.append("remoteip", remoteIp);
+
+  const verifyRes = await fetch(
+    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    { method: "POST", body: formData },
+  );
+  if (!verifyRes.ok) return false;
+  const result = (await verifyRes.json()) as TurnstileVerifyResponse;
+  return result.success === true;
+}
 
 export async function POST(request: Request) {
   try {
@@ -9,6 +32,7 @@ export async function POST(request: Request) {
       whatsapp?: unknown;
       email?: unknown;
       source?: unknown;
+      turnstileToken?: unknown;
     };
 
     const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -16,12 +40,44 @@ export async function POST(request: Request) {
       typeof body.whatsapp === "string" ? body.whatsapp.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim() : null;
     const source = typeof body.source === "string" ? body.source.trim() : null;
+    const turnstileToken =
+      typeof body.turnstileToken === "string" ? body.turnstileToken.trim() : "";
 
-    if (!name || !whatsapp) {
+    if (name.length < 2 || name.length > 120) {
       return NextResponse.json(
-        { error: "Nama dan WhatsApp wajib diisi" },
+        { error: "Nama lengkap wajib diisi (2–120 karakter)." },
         { status: 400 },
       );
+    }
+
+    const digits = whatsapp.replace(/\D/g, "");
+    if (digits.length < 8 || digits.length > 16) {
+      return NextResponse.json(
+        { error: "Nomor WhatsApp tidak valid (minimal 8 digit)." },
+        { status: 400 },
+      );
+    }
+
+    const env = await getCloudflareEnv();
+    if (env.TURNSTILE_SECRET_KEY) {
+      if (!turnstileToken) {
+        return NextResponse.json(
+          { error: "Mohon selesaikan verifikasi keamanan terlebih dahulu." },
+          { status: 400 },
+        );
+      }
+      const remoteIp = request.headers.get("CF-Connecting-IP");
+      const validCaptcha = await verifyTurnstile(
+        turnstileToken,
+        env.TURNSTILE_SECRET_KEY,
+        remoteIp,
+      );
+      if (!validCaptcha) {
+        return NextResponse.json(
+          { error: "Verifikasi keamanan gagal. Silakan coba lagi." },
+          { status: 400 },
+        );
+      }
     }
 
     const db = await getDb();
@@ -42,7 +98,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Failed to create lead:", error);
     return NextResponse.json(
-      { error: "Terjadi kesalahan pada server" },
+      { error: "Terjadi kesalahan pada server." },
       { status: 500 },
     );
   }
