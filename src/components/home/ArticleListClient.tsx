@@ -78,7 +78,7 @@ export default function ArticleListClient({ posts }: ArticleListClientProps) {
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Cari artikel tentang Merek, Hak Cipta..."
-            className="w-full rounded-full border border-slate-300 bg-white p-4 pl-12 pr-14 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-full border border-slate-300 bg-white p-4 pl-12 pr-14 shadow-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-200"
           />
           {searchQuery && (
             <button
@@ -187,8 +187,10 @@ function ArticleCard({ post }: { post: ArticleListItem }) {
           </span>
           <time dateTime={post.createdAt} className="font-medium text-slate-500">
             {new Intl.DateTimeFormat("id-ID", {
+              day: "numeric",
               month: "long",
               year: "numeric",
+              timeZone: "Asia/Jakarta",
             }).format(new Date(post.createdAt))}
           </time>
         </div>

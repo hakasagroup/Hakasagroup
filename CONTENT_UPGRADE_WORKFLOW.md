@@ -81,7 +81,7 @@ Dokumen ini adalah **SOP & blueprint resmi** untuk peningkatan konten, kredibili
 ## 4. Ringkasan Checkpoint Tiap Sub-Fase
 | Sub-Fase | Target Utama | Status |
 |---|---|---|
-| **7A** | 15 artikel SEO terbaru dari 3 link `dgip.go.id` (tanggal asli + kredit + kategori) | ⏳ Pending |
+| **7A** | 15 artikel SEO terbaru dari 3 link `dgip.go.id` (tanggal asli + kredit + kategori) | ✅ Done |
 | **7B** | Dual Client Logo Marquee kiri → kanan (`Shopee Mall` atas, `Merek` bawah) | ⏳ Pending |
 | **7C** | Layanan E-Commerce: `Mulai dari Rp 5 Jutaan` + syarat ringkas profesional | ⏳ Pending |
 | **7D** | Rapikan harga dobel di `/layanan/[slug]` (1 sumber dari D1) | ⏳ Pending |

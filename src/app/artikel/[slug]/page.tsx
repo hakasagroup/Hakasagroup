@@ -121,8 +121,38 @@ async function BlogPostContent({
   const encodedArticleUrl = encodeURIComponent(articleUrl);
   const shareText = encodeURIComponent(`${post.title} - ${articleUrl}`);
 
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.metaTitle || post.title,
+    description: post.metaDesc || post.excerpt || post.title,
+    articleSection: post.category,
+    keywords: post.keywords || undefined,
+    datePublished: (post.publishedAt || post.createdAt).toISOString(),
+    dateModified: post.updatedAt.toISOString(),
+    author: {
+      "@type": "Organization",
+      name: "Tim HAKASA Group",
+      url: "https://hakasagroup.com",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "HAKASA Group",
+      url: "https://hakasagroup.com",
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleUrl,
+    },
+    ...(post.image ? { image: [post.image] } : {}),
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
       <Header />
 
       <main className="flex-1 bg-slate-50">
@@ -178,8 +208,13 @@ async function BlogPostContent({
             <span className="inline-flex items-center rounded-full bg-emerald-800/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
               {post.category}
             </span>
-            <time dateTime={post.createdAt.toISOString()} className="font-medium text-slate-500">
-              {new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(post.createdAt)}
+            <time dateTime={(post.publishedAt || post.createdAt).toISOString()} className="font-medium text-slate-500">
+              {new Intl.DateTimeFormat("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "Asia/Jakarta",
+              }).format(post.publishedAt || post.createdAt)}
             </time>
             <span className="flex items-center gap-1">
               <span aria-hidden="true">⏱️</span>
@@ -195,7 +230,7 @@ async function BlogPostContent({
 
           <div
             id="article-content"
-            className="prose prose-lg prose-slate mb-12 max-w-none prose-headings:text-slate-800 prose-a:text-blue-600 hover:prose-a:text-blue-800 prose-img:rounded-xl prose-img:shadow-md"
+            className="mb-12 space-y-4 text-base leading-relaxed text-slate-700 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-emerald-950 [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-slate-900 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6 [&_a]:font-semibold [&_a]:text-emerald-800 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-emerald-950"
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
 
